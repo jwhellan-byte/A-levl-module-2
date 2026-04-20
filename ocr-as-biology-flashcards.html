@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>OCR AS Biology — Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ── emerald green, distinct from GCSE triple's #2ed87a ── */
+[data-theme="dark"]{
+  --bg:#09100e;--bg2:#0e1a16;--bg3:#14241d;--border:#1c3028;--border2:#285040;
+  --text:#d8f0e6;--muted:#4d8c6e;--muted2:#2e5442;
+  --accent:#00c076;--accent-bg:rgba(0,192,118,.10);
+  --amber:#f0b429;--amber-bg:rgba(240,180,41,.10);
+  --red:#f06060;
+  --conf-none:#f06060;--conf-mid:#f0b429;--conf-good:#00c076;
+  --card-q:linear-gradient(150deg,#0d1f18 0%,#091510 100%);
+  --card-a:linear-gradient(150deg,#0a1e18 0%,#071410 100%);
+  --shadow:0 4px 28px rgba(0,0,0,.6);
+  --shadow-card:0 2px 12px rgba(0,0,0,.4);
+}
+[data-theme="light"]{
+  --bg:#f0faf5;--bg2:#ffffff;--bg3:#e2f5ec;--border:#b8dece;--border2:#8ec9ae;
+  --text:#0a2016;--muted:#2e7a54;--muted2:#8abba0;
+  --accent:#007a48;--accent-bg:rgba(0,122,72,.08);
+  --amber:#b07a00;--amber-bg:rgba(176,122,0,.08);
+  --red:#c44040;
+  --conf-none:#c44040;--conf-mid:#b07a00;--conf-good:#007a48;
+  --card-q:linear-gradient(150deg,#edfaf4 0%,#e4f7ed 100%);
+  --card-a:linear-gradient(150deg,#e8faf5 0%,#ddf5ec 100%);
+  --shadow:0 2px 14px rgba(0,0,0,.10);
+  --shadow-card:0 1px 6px rgba(0,0,0,.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;min-height:-webkit-fill-available;
+  transition:background .25s,color .25s;
+  overflow-x:hidden;-webkit-overflow-scrolling:touch;
+}
+
+/* ── HEADER ── */
+header{
+  position:-webkit-sticky;position:sticky;top:0;z-index:200;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));
+  display:flex;align-items:center;gap:10px;height:56px;
+}
+.logo{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--text);white-space:nowrap;flex-shrink:0;letter-spacing:-.01em}
+.logo em{color:var(--accent);font-style:italic}
+.header-sep{width:1px;height:22px;background:var(--border);flex-shrink:0}
+#gp-wrap{flex:1;min-width:0;max-width:180px;display:flex;flex-direction:column;gap:3px}
+#gp-bg{height:5px;border-radius:3px;background:var(--bg3);overflow:hidden}
+#gp-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),#00e8a0);transition:width .5s ease;width:0%}
+#gp-text{font-family:'JetBrains Mono',monospace;font-size:.55rem;color:var(--muted);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{
+  background:var(--bg3);border:1px solid var(--border);color:var(--muted);cursor:pointer;
+  border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:500;
+  padding:6px 12px;transition:all .15s;white-space:nowrap;display:flex;align-items:center;gap:5px;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+.hbtn:active{border-color:var(--accent);color:var(--text);opacity:.8}
+#theme-btn{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;-webkit-appearance:none;appearance:none;touch-action:manipulation;background:var(--bg3);border:1px solid var(--border);border-radius:8px;cursor:pointer;color:var(--muted)}
+
+/* ── SELECTION PANEL ── */
+#sel-panel{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));
+  display:flex;flex-wrap:wrap;gap:8px;overflow-x:hidden;
+}
+.sel-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
+.sel-label{font-size:.62rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;margin-right:2px;font-family:'JetBrains Mono',monospace}
+.sel-btn{
+  background:var(--bg3);border:1px solid var(--border);color:var(--muted);cursor:pointer;
+  border-radius:7px;font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:500;
+  padding:9px 12px;min-height:38px;transition:background .15s,border-color .15s,color .15s;
+  white-space:nowrap;-webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+.sel-btn:active{opacity:.75}
+.sel-btn.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+#filter-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
+.filter-btn{
+  background:var(--bg3);border:1px solid var(--border);color:var(--muted);cursor:pointer;
+  border-radius:7px;font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:500;
+  padding:9px 12px;min-height:38px;transition:all .15s;display:flex;align-items:center;gap:5px;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+.filter-btn:active{opacity:.75}
+.filter-btn.active-none{background:rgba(240,96,96,.12);border-color:var(--conf-none);color:var(--conf-none)}
+.filter-btn.active-mid{background:rgba(240,180,41,.12);border-color:var(--conf-mid);color:var(--conf-mid)}
+.filter-btn.active-good{background:rgba(0,192,118,.12);border-color:var(--conf-good);color:var(--conf-good)}
+#shuffle-btn{
+  background:var(--accent-bg);border:1px solid var(--accent);color:var(--accent);cursor:pointer;
+  border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;
+  padding:9px 16px;min-height:38px;transition:all .15s;display:flex;align-items:center;gap:6px;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+#shuffle-btn:active{background:var(--accent);color:#fff}
+
+/* ── SUMMARY PANEL ── */
+#summary-panel{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:10px max(16px,env(safe-area-inset-right));
+  display:none;flex-wrap:wrap;gap:8px;
+}
+.mod-summary-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  padding:10px 14px;flex:1;min-width:140px;
+}
+.mod-summary-title{font-family:'DM Serif Display',serif;font-size:.85rem;color:var(--text);margin-bottom:8px}
+.mod-conf-bar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;display:flex;gap:1px;margin-bottom:4px}
+.conf-seg{height:100%;transition:width .4s}
+.conf-seg.none{background:var(--conf-none)}
+.conf-seg.mid{background:var(--conf-mid)}
+.conf-seg.good{background:var(--conf-good)}
+.mod-conf-text{font-family:'JetBrains Mono',monospace;font-size:.56rem;color:var(--muted);letter-spacing:.04em}
+
+/* ── CARDS AREA ── */
+#cards-area{
+  flex:1;padding:18px max(16px,env(safe-area-inset-right)) 100px max(16px,env(safe-area-inset-left));
+  max-width:1200px;width:100%;margin:0 auto;
+}
+.ch-section{margin-bottom:36px}
+.ch-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.ch-mod-tag{font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:500;color:var(--accent);background:var(--accent-bg);border:1px solid rgba(0,192,118,.25);padding:3px 8px;border-radius:5px;letter-spacing:.04em;white-space:nowrap;flex-shrink:0}
+.ch-title{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--text);letter-spacing:-.01em;flex:1;min-width:0}
+.ch-stats{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);text-align:right;white-space:nowrap;flex-shrink:0}
+.ch-mini-bars{display:flex;gap:2px;margin-top:4px;height:4px}
+.ch-mini-bar{height:4px;border-radius:2px;transition:width .4s}
+.ch-mini-bar.none{background:var(--conf-none)}.ch-mini-bar.mid{background:var(--conf-mid)}.ch-mini-bar.good{background:var(--conf-good)}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+
+/* ── CARD ── */
+.card-wrap{
+  perspective:1000px;-webkit-perspective:1000px;
+  height:200px;cursor:pointer;
+  touch-action:manipulation;-webkit-transform:translateZ(0);transform:translateZ(0);
+}
+.card-wrap.tall{height:250px}
+.card-inner{
+  width:100%;height:100%;position:relative;
+  -webkit-transform-style:preserve-3d;transform-style:preserve-3d;
+  transition:-webkit-transform .45s cubic-bezier(.4,0,.2,1);transition:transform .45s cubic-bezier(.4,0,.2,1);
+  will-change:transform;
+}
+@media(hover:hover){.card-wrap:hover .card-inner:not(.flipped){-webkit-transform:translateY(-3px);transform:translateY(-3px)}}
+.card-inner.flipped{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
+.card-face{
+  position:absolute;inset:0;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;
+  border:1px solid var(--border);box-shadow:var(--shadow-card);
+  -webkit-transform:translateZ(0);transform:translateZ(0);
+}
+.cf-front{background:var(--card-q)}
+.cf-back{background:var(--card-a);-webkit-transform:rotateY(180deg) translateZ(0);transform:rotateY(180deg) translateZ(0)}
+
+/* confidence border colours */
+.card-wrap[data-conf="1"] .cf-front{border-color:rgba(240,96,96,.4)}
+.card-wrap[data-conf="2"] .cf-front{border-color:rgba(240,180,41,.4)}
+.card-wrap[data-conf="3"] .cf-front{border-color:rgba(0,192,118,.4)}
+
+.card-topic-tag{font-family:'JetBrains Mono',monospace;font-size:.54rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted2);margin-bottom:6px;flex-shrink:0}
+.card-q-text{font-family:'DM Serif Display',serif;font-size:1.05rem;line-height:1.45;color:var(--text);flex:1;overflow:hidden}
+.card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;flex-shrink:0;gap:6px}
+.card-hint{font-size:.54rem;color:var(--muted2);font-family:'JetBrains Mono',monospace;letter-spacing:.04em;flex-shrink:0}
+
+/* confidence buttons */
+.conf-btns{display:flex;gap:4px;flex-shrink:0}
+.conf-btn{
+  width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border2);
+  background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;transition:all .15s;-webkit-appearance:none;appearance:none;touch-action:manipulation;
+  flex-shrink:0;
+}
+.conf-btn:active{opacity:.7;transform:scale(.9)}
+.conf-btn[data-c="1"]{color:var(--conf-none)}
+.conf-btn[data-c="2"]{color:var(--conf-mid)}
+.conf-btn[data-c="3"]{color:var(--conf-good)}
+.conf-btn.selected[data-c="1"]{background:var(--conf-none);border-color:var(--conf-none);color:#fff}
+.conf-btn.selected[data-c="2"]{background:var(--conf-mid);border-color:var(--conf-mid);color:#fff}
+.conf-btn.selected[data-c="3"]{background:var(--conf-good);border-color:var(--conf-good);color:#fff}
+
+/* back face */
+.card-back-label{font-family:'JetBrains Mono',monospace;font-size:.54rem;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;opacity:.7;flex-shrink:0}
+.card-a-text{font-family:'DM Sans',sans-serif;font-size:1rem;line-height:1.45;color:#5ee8a8;flex:1;overflow:hidden;display:flex;align-items:center}
+[data-theme="light"] .card-a-text{color:#006638}
+
+/* swipe hint overlay */
+.swipe-hint{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;opacity:0;pointer-events:none;transition:opacity .2s;background:rgba(0,192,118,.15)}
+.swipe-hint-left{background:rgba(240,96,96,.15)}
+
+/* ── EMPTY MSG ── */
+#empty-msg{display:none;text-align:center;padding:60px 20px}
+#empty-msg h2{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--muted);margin-bottom:8px}
+#empty-msg p{font-size:.85rem;color:var(--muted2)}
+
+/* ── BOTTOM BAR ── */
+#sum-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:150;
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:8px max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.sum-item{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.04em;display:flex;align-items:center;gap:5px}
+.sum-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sum-dot.none{background:var(--conf-none)}.sum-dot.mid{background:var(--conf-mid)}.sum-dot.good{background:var(--conf-good)}
+#reset-btn{
+  margin-left:auto;background:none;border:1px solid var(--border);color:var(--muted);cursor:pointer;
+  border-radius:7px;font-family:'DM Sans',sans-serif;font-size:.7rem;font-weight:500;
+  padding:7px 12px;min-height:34px;transition:all .15s;-webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+#reset-btn:active{border-color:var(--red);color:var(--red)}
+#summary-toggle{
+  background:var(--accent-bg);border:1px solid var(--accent);color:var(--accent);cursor:pointer;
+  border-radius:7px;font-family:'DM Sans',sans-serif;font-size:.7rem;font-weight:600;
+  padding:7px 12px;min-height:34px;transition:all .15s;-webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+#summary-toggle:active{background:var(--accent);color:#fff}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:400px){
+  .logo{font-size:.88rem}#gp-wrap{max-width:100px}#gp-text{font-size:.5rem}
+  .ch-title{font-size:1rem}.card-q-text{font-size:.97rem}.card-a-text{font-size:.92rem}
+}
+@media(max-width:600px){
+  .cards-grid{grid-template-columns:1fr}.sel-row,.filter-row{width:100%}
+  .ch-header{flex-wrap:wrap}.ch-stats{width:100%;text-align:left;display:flex;align-items:center;gap:8px}
+  .ch-mini-bars{width:80px;margin-top:0}.card-wrap{height:215px}.card-wrap.tall{height:268px}
+  #shuffle-btn{width:100%;justify-content:center}
+}
+@media(min-width:601px) and (max-width:900px){.cards-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-height:500px) and (max-width:900px){
+  .card-wrap{height:175px}.card-wrap.tall{height:210px}header{height:46px}#cards-area{padding-top:10px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">OCR <em>AS Biology</em></div>
+  <div class="header-sep"></div>
+  <div id="gp-wrap"><div id="gp-bg"><div id="gp-bar"></div></div><div id="gp-text">0 of 0 confident</div></div>
+  <button id="theme-btn" title="Toggle theme">🌙</button>
+</header>
+
+<div id="sel-panel">
+  <div class="sel-row">
+    <span class="sel-label">Module</span>
+    <button class="sel-btn" data-action="all">All Modules</button>
+    <button class="sel-btn" data-chid="m2">Module 2</button>
+    <button class="sel-btn" data-chid="m3">Module 3</button>
+    <button class="sel-btn" data-chid="m4">Module 4</button>
+    <button class="sel-btn" data-chid="m5">Module 5</button>
+    <button class="sel-btn" data-chid="m6">Module 6</button>
+  </div>
+  <div id="filter-row" class="sel-row">
+    <span class="sel-label">Filter</span>
+    <button class="filter-btn" id="filter-none" title="Show only unsure cards">🔴 Unsure</button>
+    <button class="filter-btn" id="filter-mid" title="Show only getting-there cards">🟡 Getting there</button>
+    <button class="filter-btn" id="filter-good" title="Show only confident cards">🟢 Confident</button>
+    <button class="filter-btn" id="filter-clear" title="Clear filter" style="display:none">✕ Clear filter</button>
+    <button id="shuffle-btn">⇄ Shuffle</button>
+  </div>
+</div>
+
+<div id="summary-panel"></div>
+
+<div id="cards-area">
+  <div id="empty-msg">
+    <h2>Select a module above ↑</h2>
+    <p>Choose a module or All Modules to begin. Use 🔴🟡🟢 on each card to track your confidence.</p>
+  </div>
+  <div id="ch-container"></div>
+</div>
+
+<div id="sum-bar">
+  <div class="sum-item"><div class="sum-dot none"></div><span id="sum-none">0 unsure</span></div>
+  <div class="sum-item"><div class="sum-dot mid"></div><span id="sum-mid">0 getting there</span></div>
+  <div class="sum-item"><div class="sum-dot good"></div><span id="sum-good">0 confident</span></div>
+  <button id="summary-toggle">📊 Overview</button>
+  <button id="reset-btn">↺ Reset</button>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   DATA  —  all corrections & suggestions applied
+═══════════════════════════════════════════════════ */
+const MODULES=[
+
+/* ══ MODULE 2 ══ Cell Structure & Microscopy ══ */
+{id:"m2",num:"Module 2",title:"Cell Structure & Microscopy",cards:[
+{t:"2.1 Microscopy",q:"What is a light microscope used for?",a:"Observing living and dead specimens"},
+{t:"2.1 Microscopy",q:"What is a Gram stain used for?",a:"Differentiating types of bacteria"},
+{t:"2.1 Microscopy",q:"Methylene blue stains which part of a eukaryotic cell?",a:"Nucleus"},
+{t:"2.1 Microscopy",q:"What would be prepared in a smear slide?",a:"Blood"},
+{t:"2.1 Microscopy",q:"What can be viewed using a squash slide technique?",a:"Mitosis in root tip meristem"},
+{t:"2.1 Microscopy",q:"What is a risk of using stains?",a:"Some are irritants or toxic"},
+{t:"2.1 Microscopy",q:"What are the advantages of a light microscope?",a:"Cheap, portable, can view living specimens"},
+{t:"2.1 Microscopy",q:"What are the disadvantages of a light microscope?",a:"Limited magnification and resolution (max ×2,000 / 200 nm)"},
+{t:"2.1 Microscopy",q:"What is the formula to calculate magnification?",a:"Magnification = image size ÷ actual size"},
+{t:"2.1 Microscopy",q:"What is the formula to calculate actual object size?",a:"Actual size = image size ÷ magnification"},
+{t:"2.1 Microscopy",q:"How do we find image size?",a:"Measure using a ruler"},
+{t:"2.1 Microscopy",q:"What is magnification?",a:"How many times larger an image is than the actual object"},
+{t:"2.1 Microscopy",q:"What is resolution?",a:"Ability to distinguish two adjacent points as separate"},
+{t:"2.1 Microscopy",q:"What resolution are light microscopes limited to?",a:"200 nm (0.2 µm)"},
+{t:"2.1 Microscopy",q:"Why do electron microscopes give a clearer image than light microscopes?",a:"Shorter electron wavelength gives higher resolution"},
+{t:"2.1 Microscopy",q:"What magnification can be achieved by an electron microscope?",a:"Up to ×500,000"},
+{t:"2.1 Microscopy",q:"What is an artefact in electron microscopy?",a:"A structure created during preparation that is not present in the living cell"},
+{t:"2.1 Microscopy",q:"What is the resolution of a transmission electron microscope?",a:"Approximately 0.1 nm"},
+{t:"2.1 Microscopy",q:"Which method of microscopy uses a fluorescent dye?",a:"Laser scanning confocal microscopy"},
+{t:"2.1 Microscopy",q:"What does AFM stand for in microscopy?",a:"Atomic force microscopy"},
+{t:"2.1 Microscopy",q:"Which term refers to very small cell structures only visible using an electron microscope?",a:"Ultrastructure"},
+{t:"2.1 Microscopy",q:"What is a transmission electron microscope used for?",a:"Viewing internal cell ultrastructure"},
+{t:"2.1 Microscopy",q:"What is a scanning electron microscope used for?",a:"Viewing surfaces in three dimensions"},
+{t:"2.1 Microscopy",q:"What are the limitations of a transmission electron microscope?",a:"Vacuum required, complex preparation, no colour, artefacts possible"},
+{t:"2.1 Microscopy",q:"What are TEM artefacts?",a:"Structures formed during specimen preparation that are not real"},
+{t:"2.1 Microscopy",q:"What is the difference between a TEM and a SEM?",a:"TEM transmits electrons through specimen; SEM scans the surface"},
+{t:"2.1 Microscopy",q:"What is the difference between light and electron microscopes?",a:"Light uses light and glass lenses; electron uses electrons and electromagnets"},
+{t:"2.1 Microscopy",q:"What is the difference in resolving power between a TEM and a SEM?",a:"TEM ≈ 0.1 nm; SEM ≈ 10–20 nm"},
+{t:"2.1 Microscopy",q:"What is the difference in images produced by a TEM and a SEM?",a:"TEM produces 2D images; SEM produces 3D images"},
+{t:"2.1 Microscopy",q:"What are the maximum resolutions of light microscopes, SEMs and TEMs?",a:"Light: 200 nm; SEM: 10–20 nm; TEM: 0.1 nm"},
+{t:"2.1 Microscopy",q:"What is an eyepiece graticule?",a:"A scale in the eyepiece used to measure specimens"},
+{t:"2.1 Microscopy",q:"What is a stage micrometer?",a:"A slide with a known scale used for calibration"},
+{t:"2.1 Microscopy",q:"How is an eyepiece graticule calibrated?",a:"By comparing it with the stage micrometer scale"},
+{t:"2.2 Cell Fractionation",q:"By which process are large quantities of cell organelles collected?",a:"Cell fractionation"},
+{t:"2.2 Cell Fractionation",q:"What is cell fractionation?",a:"Breaking cells open to separate organelles by size and density"},
+{t:"2.2 Cell Fractionation",q:"Why are tissues stored in a cold, isotonic, buffered solution before cell fractionation?",a:"Prevents enzyme activity, osmotic damage and pH changes"},
+{t:"2.2 Cell Fractionation",q:"What are the two stages of cell fractionation?",a:"Homogenisation and ultracentrifugation"},
+{t:"2.2 Cell Fractionation",q:"What is homogenisation?",a:"Breaking cells open using a homogeniser"},
+{t:"2.2 Cell Fractionation",q:"What is a homogenate?",a:"The fluid containing released organelles after homogenisation"},
+{t:"2.2 Cell Fractionation",q:"Why is the homogenate filtered before ultracentrifugation?",a:"Removes whole cells and cell debris"},
+{t:"2.2 Cell Fractionation",q:"How is ultracentrifugation carried out?",a:"Spinning at increasing speeds to separate organelles by mass"},
+{t:"2.2 Cell Fractionation",q:"What is the fluid collected after centrifugation called?",a:"Supernatant"},
+{t:"2.2 Cell Fractionation",q:"What is the solid left after centrifugation called?",a:"Pellet"},
+{t:"2.3 Cell Ultrastructure",q:"What is a cell's ultrastructure?",a:"The fine detail of organelles visible with an electron microscope"},
+{t:"2.3 Cell Ultrastructure",q:"What are the main structures of eukaryotic cells?",a:"Nucleus, cell membrane, mitochondria, ER, Golgi apparatus, ribosomes"},
+{t:"2.3 Cell Ultrastructure",q:"What is the structure of the nucleus?",a:"Double membrane, chromosomes, nucleoplasm, nucleolus"},
+{t:"2.3 Cell Ultrastructure",q:"What is the function of the nucleus?",a:"Controls cell activities and stores DNA"},
+{t:"2.3 Cell Ultrastructure",q:"What is the structure and function of the nucleolus?",a:"Dense region within the nucleus that produces ribosomes"},
+{t:"2.3 Cell Ultrastructure",q:"What is the structure of the nuclear envelope?",a:"Double membrane with nuclear pores"},
+{t:"2.3 Cell Ultrastructure",q:"What is the function of the nuclear envelope?",a:"Separates nucleus from cytoplasm and controls transport in and out"},
+{t:"2.3 Cell Ultrastructure",q:"What is the structure of the rough endoplasmic reticulum (RER)?",a:"Flattened membrane sacs with ribosomes on the surface"},
+{t:"2.3 Cell Ultrastructure",q:"What is the function of the rough endoplasmic reticulum (RER)?",a:"Protein synthesis and transport"},
+{t:"2.3 Cell Ultrastructure",q:"What is the structure of the smooth endoplasmic reticulum (SER)?",a:"Membrane network without ribosomes"},
+{t:"2.3 Cell Ultrastructure",q:"What is the function of the smooth endoplasmic reticulum (SER)?",a:"Lipid synthesis and detoxification"},
+{t:"2.3 Cell Ultrastructure",q:"What is the structure of the Golgi apparatus?",a:"Stacks of flattened membrane sacs called cisternae"},
+{t:"2.3 Cell Ultrastructure",q:"What is the function of the Golgi apparatus?",a:"Modifies, packages and secretes proteins and lipids"},
+{t:"2.3 Cell Ultrastructure",q:"What is the structure of ribosomes?",a:"Two subunits made of rRNA and protein"},
+{t:"2.3 Cell Ultrastructure",q:"What is the function of ribosomes?",a:"Protein synthesis"},
+{t:"2.3 Cell Ultrastructure",q:"What is the structure of mitochondria?",a:"Double membrane, inner folds (cristae), fluid matrix"},
+{t:"2.3 Cell Ultrastructure",q:"What is the function of mitochondria?",a:"ATP production by aerobic respiration"},
+{t:"2.3 Cell Ultrastructure",q:"What is the structure of lysosomes?",a:"Membrane-bound sacs containing hydrolytic enzymes"},
+{t:"2.3 Cell Ultrastructure",q:"What is the function of lysosomes?",a:"Intracellular digestion and autolysis"},
+{t:"2.3 Cell Ultrastructure",q:"Which structures are involved in protein production?",a:"Nucleus, RER, ribosomes, Golgi apparatus"},
+{t:"2.3 Cell Ultrastructure",q:"What is the structure of chloroplasts?",a:"Double membrane, grana (stacks of thylakoids), stroma"},
+{t:"2.3 Cell Ultrastructure",q:"What is the function of chloroplasts?",a:"Photosynthesis"},
+{t:"2.3 Cell Ultrastructure",q:"What is the structure of the cell wall?",a:"Cellulose fibres embedded in a polysaccharide matrix"},
+{t:"2.3 Cell Ultrastructure",q:"What is the function of the cell wall?",a:"Structural support and protection"},
+{t:"2.3 Cell Ultrastructure",q:"Which membrane surrounds the vacuole?",a:"Tonoplast"},
+{t:"2.3 Cell Ultrastructure",q:"What is the liquid part of a chloroplast called?",a:"Stroma"},
+{t:"2.3 Cell Ultrastructure",q:"What is the structure of a vacuole?",a:"Fluid-filled sac enclosed by the tonoplast membrane"},
+{t:"2.3 Cell Ultrastructure",q:"What is the function of a plant vacuole?",a:"Maintains turgor pressure, storage, and pigment containment"},
+{t:"2.4 Prokaryotes",q:"What are the main structures of bacterial cells?",a:"Cell wall, cell membrane, capsule, circular DNA, plasmids, 70S ribosomes"},
+{t:"2.4 Prokaryotes",q:"What is the role of the bacterial cell wall?",a:"Protection and prevention of osmotic lysis"},
+{t:"2.4 Prokaryotes",q:"What is the role of the bacterial capsule?",a:"Protection and adhesion to surfaces"},
+{t:"2.4 Prokaryotes",q:"What is the role of the bacterial cell-surface membrane?",a:"Controls entry and exit of substances"},
+{t:"2.4 Prokaryotes",q:"What is the role of circular DNA in bacteria?",a:"Carries genetic information for replication and cell function"},
+{t:"2.4 Prokaryotes",q:"What is the role of plasmids in bacteria?",a:"Carry advantageous genes such as antibiotic resistance"},
+{t:"2.4 Prokaryotes",q:"How does DNA organisation differ between prokaryotic and eukaryotic cells?",a:"Prokaryotes lack a nucleus; eukaryotes have a membrane-bound nucleus"},
+{t:"2.4 Prokaryotes",q:"How does DNA structure differ between prokaryotic and eukaryotic cells?",a:"Prokaryotic DNA lacks histones; eukaryotic DNA is associated with histones"},
+{t:"2.4 Prokaryotes",q:"How do plasmids differ between prokaryotic and eukaryotic cells?",a:"Plasmids are present in prokaryotes only"},
+{t:"2.4 Prokaryotes",q:"How do organelles differ between prokaryotic and eukaryotic cells?",a:"Prokaryotes lack membrane-bound organelles"},
+{t:"2.4 Prokaryotes",q:"How do photosynthetic structures differ between prokaryotes and eukaryotes?",a:"Prokaryotes use photosynthetic membranes; eukaryotes use chloroplasts"},
+{t:"2.4 Prokaryotes",q:"How do ribosomes differ between prokaryotic and eukaryotic cells?",a:"Prokaryotes have 70S ribosomes; eukaryotes have 80S ribosomes"},
+{t:"2.4 Prokaryotes",q:"How do cell walls differ between prokaryotic and eukaryotic cells?",a:"Prokaryotes have murein walls; eukaryotes have cellulose or chitin"},
+{t:"2.4 Prokaryotes",q:"How does the capsule differ between prokaryotic and eukaryotic cells?",a:"Capsule is present in prokaryotes; absent in eukaryotes"},
+{t:"2.4 Prokaryotes",q:"What is the overall difference between prokaryotic and eukaryotic cells?",a:"Eukaryotes are larger, have a nucleus and membrane-bound organelles"},
+{t:"2.4 Prokaryotes",q:"What is the name of the cell division process in prokaryotes?",a:"Binary fission"},
+]},
+
+/* ══ MODULE 3 ══ Biological Molecules ══ */
+{id:"m3",num:"Module 3",title:"Biological Molecules",cards:[
+{t:"3.1 Monomers & Polymers",q:"What is a monomer?",a:"A single molecule that can be bonded to others to form a polymer"},
+{t:"3.1 Monomers & Polymers",q:"What is a polymer?",a:"A large molecule made from many repeating monomer units"},
+{t:"3.1 Monomers & Polymers",q:"What reaction joins monomers together?",a:"Condensation reaction"},
+{t:"3.1 Monomers & Polymers",q:"What happens in a condensation reaction?",a:"A molecule of water is released as a bond forms"},
+{t:"3.1 Monomers & Polymers",q:"What reaction separates biological molecules?",a:"Hydrolysis"},
+{t:"3.1 Monomers & Polymers",q:"What happens in a hydrolysis reaction?",a:"Water is used to break a bond"},
+{t:"3.2 Inorganic Ions & Water",q:"What is the formula for ammonia?",a:"NH₃"},
+{t:"3.2 Inorganic Ions & Water",q:"How many bonds can a carbon atom form?",a:"Four"},
+{t:"3.2 Inorganic Ions & Water",q:"What roles do calcium ions play in the body?",a:"Neurone transmission, muscle contraction, vesicle movement"},
+{t:"3.2 Inorganic Ions & Water",q:"What is the chemical formula, including charge, of inorganic phosphate?",a:"PO₄³⁻"},
+{t:"3.2 Inorganic Ions & Water",q:"What are the properties of water?",a:"Dipolar, hydrogen bonding, high specific heat capacity, high latent heat of vaporisation, cohesion"},
+{t:"3.2 Inorganic Ions & Water",q:"What is the importance of water to living organisms?",a:"Metabolism, solvent, hydrolysis, transport, buoyancy"},
+{t:"3.2 Inorganic Ions & Water",q:"How do water molecules move up narrow tubes such as xylem?",a:"Capillary action"},
+{t:"3.2 Inorganic Ions & Water",q:"Are hydrogen bonds strong or weak?",a:"Weak"},
+{t:"3.2 Inorganic Ions & Water",q:"Why are water molecules polar?",a:"Unequal distribution of charge between oxygen and hydrogen"},
+{t:"3.2 Inorganic Ions & Water",q:"What term describes water molecules sticking together?",a:"Cohesion"},
+{t:"3.2 Inorganic Ions & Water",q:"What term describes water molecules sticking to other substances?",a:"Adhesion"},
+{t:"3.2 Inorganic Ions & Water",q:"What property of water makes it a good solvent?",a:"Polarity — charged regions attract ions and polar molecules"},
+{t:"3.2 Inorganic Ions & Water",q:"Why is water's high latent heat of vaporisation useful for cells?",a:"Prevents rapid temperature change, maintaining enzyme stability"},
+{t:"3.2 Inorganic Ions & Water",q:"Why is water's high latent heat of vaporisation useful for habitats?",a:"Provides temperature stability in aquatic environments"},
+{t:"3.2 Inorganic Ions & Water",q:"How does ice benefit aquatic habitats?",a:"Floats and insulates the liquid water below, preventing it from freezing"},
+{t:"3.2 Inorganic Ions & Water",q:"What causes surface tension in water?",a:"Hydrogen bonding between surface water molecules"},
+{t:"3.2 Inorganic Ions & Water",q:"What is latent heat of vaporisation?",a:"Energy needed to convert liquid water to vapour without a temperature change"},
+{t:"3.2 Inorganic Ions & Water",q:"Why is ice less dense than liquid water?",a:"Hydrogen bonds hold molecules apart in a regular lattice"},
+{t:"3.3 Carbohydrates",q:"What are complex carbohydrates made from?",a:"Monosaccharides"},
+{t:"3.3 Carbohydrates",q:"What are the common monosaccharides?",a:"Glucose, galactose, fructose"},
+{t:"3.3 Carbohydrates",q:"What bond forms between monosaccharides?",a:"Glycosidic bond"},
+{t:"3.3 Carbohydrates",q:"What is a disaccharide?",a:"Two monosaccharides joined by a glycosidic bond"},
+{t:"3.3 Carbohydrates",q:"What is maltose made from?",a:"Two α-glucose molecules"},
+{t:"3.3 Carbohydrates",q:"What is sucrose made from?",a:"Glucose and fructose"},
+{t:"3.3 Carbohydrates",q:"What is lactose made from?",a:"Glucose and galactose"},
+{t:"3.3 Carbohydrates",q:"What is an isomer?",a:"A molecule with the same molecular formula but a different structural arrangement"},
+{t:"3.3 Carbohydrates",q:"What are the isomers of glucose?",a:"α-glucose and β-glucose"},
+{t:"3.3 Carbohydrates",q:"What is a polysaccharide?",a:"Many monosaccharides joined by glycosidic bonds"},
+{t:"3.3 Carbohydrates",q:"What is glycogen?",a:"The animal storage polysaccharide"},
+{t:"3.3 Carbohydrates",q:"What is starch?",a:"The plant storage polysaccharide"},
+{t:"3.3 Carbohydrates",q:"What is cellulose?",a:"A structural polysaccharide found in plant cell walls"},
+{t:"3.3 Carbohydrates",q:"What is the role of glycogen?",a:"Energy storage in animals"},
+{t:"3.3 Carbohydrates",q:"What is the role of starch?",a:"Energy storage in plants"},
+{t:"3.3 Carbohydrates",q:"What is the role of cellulose?",a:"Structural support in plant cell walls"},
+{t:"3.3 Carbohydrates",q:"What is the structure of glycogen?",a:"Highly branched α-glucose polymer"},
+{t:"3.3 Carbohydrates",q:"How is glycogen suited to its function?",a:"Compact, insoluble, and rapidly hydrolysed to release glucose"},
+{t:"3.3 Carbohydrates",q:"What is the structure of starch?",a:"α-glucose polymer consisting of amylose (unbranched) and amylopectin (branched)"},
+{t:"3.3 Carbohydrates",q:"What is the structure of cellulose?",a:"β-glucose polymer forming straight chains that bundle into microfibrils"},
+{t:"3.4 Food Tests",q:"What are reducing sugars?",a:"All monosaccharides and some disaccharides — they can donate electrons in a reaction"},
+{t:"3.4 Food Tests",q:"Give an example of a non-reducing sugar.",a:"Sucrose"},
+{t:"3.4 Food Tests",q:"What does Benedict's test detect?",a:"Reducing sugars — positive result gives an orange/red precipitate"},
+{t:"3.4 Food Tests",q:"What colour change indicates starch is present?",a:"Iodine solution changes from orange/brown to blue-black"},
+{t:"3.5 Other Molecules",q:"What are the roles of lipids?",a:"Energy storage, insulation, waterproofing, protection of organs"},
+{t:"3.5 Other Molecules",q:"What are the two main lipid groups?",a:"Triglycerides and phospholipids"},
+{t:"3.5 Other Molecules",q:"What are proteins made from?",a:"Amino acids"},
+{t:"3.5 Other Molecules",q:"What bond links amino acids?",a:"Peptide bond"},
+{t:"3.5 Other Molecules",q:"What test detects proteins?",a:"Biuret test — positive result gives a purple/lilac colour"},
+{t:"3.5 Other Molecules",q:"What are nucleic acids made from?",a:"Nucleotides"},
+{t:"3.5 Other Molecules",q:"What is the role of DNA?",a:"Stores genetic information"},
+{t:"3.5 Other Molecules",q:"What is the role of RNA?",a:"Transfers genetic information for use in protein synthesis"},
+{t:"3.5 Other Molecules",q:"What type of replication does DNA undergo?",a:"Semi-conservative replication"},
+{t:"3.5 Other Molecules",q:"What is ATP used for?",a:"Immediate energy currency for metabolic reactions in cells"},
+{t:"3.5 Other Molecules",q:"Why is ATP called a universal energy currency?",a:"All cells use it as their immediate source of energy"},
+]},
+
+/* ══ MODULE 4 ══ Enzymes ══ */
+{id:"m4",num:"Module 4",title:"Enzymes",cards:[
+{t:"4.1 Metabolism",q:"What is metabolism?",a:"The sum of all chemical reactions occurring in an organism"},
+{t:"4.1 Metabolism",q:"What are anabolic reactions?",a:"Reactions that build larger molecules from smaller ones"},
+{t:"4.1 Metabolism",q:"What are catabolic reactions?",a:"Reactions that break down larger molecules into smaller ones"},
+{t:"4.2 Enzyme Action",q:"What are enzymes?",a:"Biological catalysts that speed up chemical reactions without being used up"},
+{t:"4.2 Enzyme Action",q:"What energy is required to start a reaction?",a:"Activation energy"},
+{t:"4.2 Enzyme Action",q:"How does an enzyme catalyse a reaction?",a:"By lowering the activation energy required"},
+{t:"4.2 Enzyme Action",q:"Describe the lock-and-key model of enzyme action.",a:"The active site has a rigid, fixed shape; only a complementary substrate fits exactly"},
+{t:"4.2 Enzyme Action",q:"What is the induced fit model?",a:"The active site changes shape slightly to fit the substrate more closely during binding"},
+{t:"4.2 Enzyme Action",q:"What structure is formed when an enzyme binds a substrate?",a:"Enzyme–substrate complex"},
+{t:"4.2 Enzyme Action",q:"What area of an enzyme binds the substrate?",a:"Active site"},
+{t:"4.2 Enzyme Action",q:"What relationship does the active site have with the substrate?",a:"Complementary and specific in shape and chemical properties"},
+{t:"4.2 Enzyme Action",q:"What determines the shape of an active site?",a:"The tertiary structure of the enzyme protein"},
+{t:"4.2 Enzyme Action",q:"What does enzyme specificity mean?",a:"Each enzyme acts on only one specific substrate"},
+{t:"4.2 Enzyme Action",q:"What makes an enzyme specific?",a:"The shape and chemical properties of its active site"},
+{t:"4.2 Enzyme Action",q:"When an enzyme has formed products, what complex is present?",a:"Enzyme–product complex"},
+{t:"4.2 Enzyme Action",q:"What happens to the substrate in an enzyme–substrate complex?",a:"It is converted into products"},
+{t:"4.3 Factors Affecting Enzymes",q:"What factors affect the rate of enzyme-controlled reactions?",a:"Temperature, pH, enzyme concentration, substrate concentration"},
+{t:"4.3 Factors Affecting Enzymes",q:"How does enzyme concentration affect reaction rate?",a:"More enzymes means more active sites available, increasing the rate"},
+{t:"4.3 Factors Affecting Enzymes",q:"How does substrate concentration affect reaction rate?",a:"Rate increases until all active sites are saturated"},
+{t:"4.3 Factors Affecting Enzymes",q:"Why does rate not increase indefinitely with increasing substrate concentration?",a:"All active sites become fully occupied (saturated)"},
+{t:"4.3 Factors Affecting Enzymes",q:"What is Vmax?",a:"The maximum rate of an enzyme-catalysed reaction, when all active sites are saturated"},
+{t:"4.4 Inhibitors",q:"How does a competitive inhibitor affect enzyme action?",a:"It has a similar shape to the substrate and competes for the active site"},
+{t:"4.4 Inhibitors",q:"How do substrate and competitive inhibitor concentrations affect reaction rate?",a:"More substrate reduces inhibition; more inhibitor lowers the rate"},
+{t:"4.4 Inhibitors",q:"Why does a competitive inhibitor not completely stop a reaction?",a:"It binds reversibly to the active site and can be displaced by increasing substrate concentration"},
+{t:"4.4 Inhibitors",q:"How does a non-competitive inhibitor affect enzyme action?",a:"Binds to the allosteric site, changing the shape of the active site"},
+{t:"4.4 Inhibitors",q:"How does substrate concentration affect non-competitive inhibition?",a:"Increasing substrate concentration has no effect — inhibition cannot be overcome"},
+{t:"4.4 Inhibitors",q:"Where do non-competitive inhibitors bind?",a:"Allosteric site (not the active site)"},
+{t:"4.4 Inhibitors",q:"In end-product inhibition, what does the end product do?",a:"Acts as a non-competitive inhibitor of an enzyme earlier in the pathway"},
+{t:"4.5 Cofactors",q:"What is the difference between a cofactor and a coenzyme?",a:"Cofactors are inorganic ions; coenzymes are organic molecules"},
+{t:"4.5 Cofactors",q:"Vitamin B5 is used to make which coenzyme?",a:"Coenzyme A"},
+{t:"4.5 Cofactors",q:"The coenzyme NAD is involved in which reactions?",a:"Redox reactions, particularly in respiration"},
+{t:"4.5 Cofactors",q:"How is a prosthetic group different from a cofactor?",a:"Prosthetic groups are permanently bound to the enzyme"},
+{t:"4.5 Cofactors",q:"What is an apoenzyme?",a:"An inactive enzyme that lacks its cofactor"},
+{t:"4.5 Cofactors",q:"What is a holoenzyme?",a:"An enzyme with its cofactor bound — the active form"},
+{t:"4.6 Practical Skills",q:"After six 1:10 serial dilutions, what is the final dilution factor?",a:"10⁻⁶ (one millionth of the original concentration)"},
+]},
+
+/* ══ MODULE 5 ══ Cell Membranes & Transport ══ */
+{id:"m5",num:"Module 5",title:"Cell Membranes & Transport",cards:[
+{t:"5.1 Membrane Structure",q:"What is the structure and function of the plasma membrane?",a:"Phospholipid bilayer with proteins, cholesterol, glycoproteins and glycolipids; controls entry and exit, cell recognition, and acts as receptor site"},
+{t:"5.1 Membrane Structure",q:"What is the cell-surface membrane?",a:"The plasma membrane forming the outer boundary of the cell"},
+{t:"5.1 Membrane Structure",q:"How do phospholipids arrange in the plasma membrane?",a:"Hydrophilic heads face the watery environments; hydrophobic tails face inward"},
+{t:"5.1 Membrane Structure",q:"What is the role of the phospholipid bilayer?",a:"Allows lipid-soluble substances through; acts as a barrier to water-soluble substances; flexible and self-sealing"},
+{t:"5.1 Membrane Structure",q:"How are proteins arranged in the plasma membrane?",a:"As peripheral proteins on the surface or transmembrane proteins spanning the bilayer"},
+{t:"5.1 Membrane Structure",q:"What is the role of surface (peripheral) proteins in membranes?",a:"Mechanical support and cell signalling receptors"},
+{t:"5.1 Membrane Structure",q:"What is the role of transmembrane proteins?",a:"Ion channels, carrier proteins, and receptors"},
+{t:"5.1 Membrane Structure",q:"What is a channel protein?",a:"A hydrophilic pore that allows specific ions or molecules to diffuse across the membrane"},
+{t:"5.1 Membrane Structure",q:"What does polar mean?",a:"Having an unequal distribution of electrical charge"},
+{t:"5.1 Membrane Structure",q:"Which molecules do not diffuse easily across membranes, and why?",a:"Charged and polar molecules — repelled by the hydrophobic lipid core"},
+{t:"5.1 Membrane Structure",q:"What are the roles of membrane proteins?",a:"Support, transport, receptors, adhesion, and active transport"},
+{t:"5.1 Membrane Structure",q:"How does cholesterol interact with water?",a:"It is hydrophobic and repels water"},
+{t:"5.1 Membrane Structure",q:"What is the role of cholesterol in membranes?",a:"Reduces fluidity, stabilises the membrane, and prevents leakage of ions"},
+{t:"5.2 Diffusion",q:"State factors affecting the rate of diffusion.",a:"Surface area, concentration gradient, presence of channel/carrier proteins, temperature, membrane thickness"},
+{t:"5.2 Diffusion",q:"How can particle movement be described?",a:"Random motion due to the kinetic energy of particles"},
+{t:"5.2 Diffusion",q:"What is diffusion?",a:"Net movement of particles from a region of high concentration to low concentration"},
+{t:"5.2 Diffusion",q:"Which molecules diffuse through membranes easily?",a:"Small non-polar molecules, e.g. O₂ and CO₂"},
+{t:"5.2 Diffusion",q:"Define facilitated diffusion.",a:"Passive movement of substances down a concentration gradient via channel or carrier proteins"},
+{t:"5.2 Diffusion",q:"Where does the energy for facilitated diffusion come from?",a:"Kinetic energy of the molecules — no ATP required"},
+{t:"5.2 Diffusion",q:"What is a carrier protein?",a:"A membrane protein that changes shape to move specific substances across the membrane"},
+{t:"5.3 Active Transport",q:"What is active transport?",a:"Movement of substances against their concentration gradient using ATP"},
+{t:"5.3 Active Transport",q:"How does active transport differ from passive transport?",a:"Requires ATP and moves substances against the concentration gradient"},
+{t:"5.3 Active Transport",q:"What are the methods of active transport?",a:"Direct active transport and co-transport"},
+{t:"5.3 Active Transport",q:"What are the stages of direct active transport?",a:"Binding of substance, ATP hydrolysis, conformational (shape) change, release of substance"},
+{t:"5.3 Active Transport",q:"What is similar between facilitated diffusion and active transport?",a:"Both use carrier proteins"},
+{t:"5.3 Active Transport",q:"What differs between facilitated diffusion and active transport?",a:"Facilitated diffusion is passive and moves down the gradient; active transport uses ATP and moves against it"},
+{t:"5.3 Active Transport",q:"Give an example of co-transport.",a:"Sodium–glucose co-transport in the ileum: sodium moves down its gradient, carrying glucose with it"},
+{t:"5.4 Osmosis",q:"Define osmosis.",a:"Net movement of water molecules from a region of higher water potential to lower water potential through a partially permeable membrane"},
+{t:"5.4 Osmosis",q:"What is water potential?",a:"A measure of the tendency of water molecules to move — related to their free energy"},
+{t:"5.4 Osmosis",q:"Which substance has a water potential of 0 kPa?",a:"Pure water"},
+{t:"5.4 Osmosis",q:"What happens to water potential as solute concentration increases?",a:"Water potential becomes more negative"},
+{t:"5.4 Osmosis",q:"What symbol represents water potential?",a:"Ψ (psi)"},
+{t:"5.4 Osmosis",q:"How can the water potential of tissues be measured experimentally?",a:"Place tissue in solutions of different concentrations — no net mass change indicates equal water potential"},
+{t:"5.4 Osmosis",q:"Where does the energy for osmosis come from?",a:"Kinetic energy of water molecules"},
+{t:"5.4 Osmosis",q:"Why is a partially permeable membrane required for osmosis?",a:"It allows water through but prevents free movement of solute molecules"},
+{t:"5.4 Osmosis",q:"What happens to a red blood cell placed in a solution with a more negative water potential?",a:"Water leaves the cell by osmosis; the cell shrinks and crenates"},
+{t:"5.4 Osmosis",q:"What happens to a liver cell placed in a solution with a more positive water potential?",a:"Water enters the cell by osmosis; the cell swells and may burst (lysis)"},
+{t:"5.4 Osmosis",q:"What happens to a root hair cell in a solution with lower water potential?",a:"It becomes flaccid and eventually plasmolysed"},
+{t:"5.4 Osmosis",q:"What happens to a guard cell in a solution with higher water potential?",a:"Water enters; the cell becomes turgid"},
+{t:"5.4 Osmosis",q:"What happens when water potential is equal inside and outside a cell?",a:"No net movement of water; the cell is at incipient plasmolysis"},
+{t:"5.4 Osmosis",q:"What is the protoplast?",a:"The living contents of a cell inside the cell wall"},
+{t:"5.4 Osmosis",q:"What does turgid mean?",a:"The protoplast is pressing firmly against the cell wall due to water uptake"},
+{t:"5.4 Osmosis",q:"What does plasmolysed mean?",a:"The protoplast has shrunk away from the cell wall due to water loss"},
+{t:"5.4 Osmosis",q:"What does incipient plasmolysis mean?",a:"The point just before plasmolysis — the protoplast is just beginning to pull away from the wall"},
+]},
+
+/* ══ MODULE 6 ══ Cell Division & Differentiation ══ */
+{id:"m6",num:"Module 6",title:"Cell Division & Differentiation",cards:[
+{t:"6.1 Cell Cycle & Mitosis",q:"What are the two methods of cell division?",a:"Mitosis and meiosis"},
+{t:"6.1 Cell Cycle & Mitosis",q:"Which stage of the cell cycle is the cell not dividing?",a:"Interphase"},
+{t:"6.1 Cell Cycle & Mitosis",q:"What are the three main stages of the cell cycle?",a:"Interphase, nuclear division (mitosis/meiosis), cytokinesis"},
+{t:"6.1 Cell Cycle & Mitosis",q:"What happens if uncontrolled mitosis occurs due to mutation?",a:"Abnormal cells are produced; these are usually detected and destroyed by the immune system or undergo apoptosis"},
+{t:"6.1 Cell Cycle & Mitosis",q:"What may happen if mutated cells survive?",a:"Clonal cell division leading to benign or malignant tumours"},
+{t:"6.1 Cell Cycle & Mitosis",q:"What occurs during interphase?",a:"DNA replication and organelle replication in preparation for division"},
+{t:"6.1 Cell Cycle & Mitosis",q:"What is produced by mitosis?",a:"Two genetically identical diploid daughter cells"},
+{t:"6.1 Cell Cycle & Mitosis",q:"What are the stages of mitosis?",a:"Prophase, metaphase, anaphase, telophase, cytokinesis"},
+{t:"6.1 Cell Cycle & Mitosis",q:"What happens during prophase?",a:"Chromosomes condense; nuclear envelope breaks down; spindle fibres form"},
+{t:"6.1 Cell Cycle & Mitosis",q:"How does prophase differ in plant and animal cells?",a:"Animal cells have centrioles that organise the spindle; plant cells do not"},
+{t:"6.1 Cell Cycle & Mitosis",q:"What happens during metaphase?",a:"Chromosomes line up at the cell equator; spindle fibres attach to centromeres"},
+{t:"6.1 Cell Cycle & Mitosis",q:"What happens during anaphase?",a:"Sister chromatids are pulled to opposite poles as spindle fibres shorten"},
+{t:"6.1 Cell Cycle & Mitosis",q:"Where does energy for anaphase come from?",a:"Mitochondria clustered around the spindle fibres"},
+{t:"6.1 Cell Cycle & Mitosis",q:"What happens during telophase?",a:"Nuclear envelopes reform around each set of chromosomes; chromosomes unwind"},
+{t:"6.1 Cell Cycle & Mitosis",q:"What happens during cytokinesis?",a:"The cytoplasm divides to form two separate daughter cells"},
+{t:"6.1 Cell Cycle & Mitosis",q:"Why do cells divide by mitosis?",a:"Growth, repair, and replacement of damaged or worn-out tissues"},
+{t:"6.1 Cell Cycle & Mitosis",q:"What factors affect rate of cell division?",a:"Environmental conditions, growth factors, and genes"},
+{t:"6.1 Cell Cycle & Mitosis",q:"What happens if genes controlling cell division mutate?",a:"Uncontrolled mitosis can occur, potentially leading to cancer"},
+{t:"6.2 Meiosis",q:"What is produced by meiosis?",a:"Four genetically different haploid cells"},
+{t:"6.2 Meiosis",q:"What happens during crossing over?",a:"Non-sister chromatids exchange segments of genetic material at points called chiasmata"},
+{t:"6.2 Meiosis",q:"Is a cell with 27 chromosomes haploid or diploid?",a:"Haploid — an odd number cannot be paired into homologous pairs"},
+{t:"6.2 Meiosis",q:"What is the difference between anaphase I and anaphase II?",a:"In anaphase I, homologous chromosomes separate; in anaphase II, sister chromatids separate"},
+{t:"6.2 Meiosis",q:"What is independent assortment?",a:"The random alignment of homologous chromosome pairs at the equator during meiosis I, producing genetic variation"},
+{t:"6.2 Meiosis",q:"At which stage does crossing over occur?",a:"Prophase I"},
+{t:"6.2 Meiosis",q:"What is a bivalent?",a:"A pair of homologous chromosomes held together during meiosis I"},
+{t:"6.2 Meiosis",q:"How do spindle fibres separate chromosomes?",a:"They shorten, pulling chromatids or chromosomes to opposite poles of the cell"},
+{t:"6.3 Specialisation",q:"Which organisms have specialised cells?",a:"Multicellular organisms"},
+{t:"6.3 Specialisation",q:"Why do multicellular organisms have specialised cells?",a:"Greater efficiency of function — each cell type is optimised for its role"},
+{t:"6.3 Specialisation",q:"What is the hierarchy of organisation?",a:"Cells → tissues → organs → organ systems → organism"},
+{t:"6.3 Specialisation",q:"Why are cells grouped into tissues and organs?",a:"Increased efficiency — cells working together perform functions better"},
+{t:"6.3 Specialisation",q:"How are specialised cells adapted?",a:"They have different numbers and types of organelles suited to their function"},
+{t:"6.3 Specialisation",q:"How are early embryonic cells described?",a:"Identical, undifferentiated embryonic stem cells"},
+{t:"6.3 Specialisation",q:"What happens to embryonic cells during development?",a:"They differentiate, switching on different genes to become specialised cell types"},
+{t:"6.3 Specialisation",q:"How do genetically identical cells become different cell types?",a:"Different genes are expressed in different cells"},
+{t:"6.3 Specialisation",q:"What is a tissue?",a:"A group of similar cells that perform a specific function together"},
+{t:"6.3 Specialisation",q:"Describe epithelial tissue.",a:"Sheets of tightly-packed cells that protect surfaces or secrete substances"},
+{t:"6.3 Specialisation",q:"What is an organ?",a:"A structure made of different tissues working together to perform specific functions"},
+{t:"6.3 Specialisation",q:"What is an organ system?",a:"A group of organs working together to carry out a major body function"},
+{t:"6.4 Stem Cells",q:"What is a stem cell?",a:"An undifferentiated cell capable of self-renewal and differentiation into specialised cells"},
+{t:"6.4 Stem Cells",q:"Define totipotent.",a:"Can differentiate into any cell type including extraembryonic cells — only early embryonic cells"},
+{t:"6.4 Stem Cells",q:"Define pluripotent.",a:"Can differentiate into any body cell type but not extraembryonic cells"},
+{t:"6.4 Stem Cells",q:"Define multipotent.",a:"Can differentiate into a limited range of related cell types"},
+{t:"6.4 Stem Cells",q:"How are induced pluripotent stem cells (iPSCs) produced?",a:"Adult somatic cells are reprogrammed by introducing transcription factors, reverting them to a pluripotent state"},
+{t:"6.4 Stem Cells",q:"What is cell specialisation called?",a:"Differentiation"},
+{t:"6.4 Stem Cells",q:"Why must red blood cells be constantly replaced?",a:"They lack a nucleus and organelles so cannot repair themselves or carry out aerobic respiration"},
+{t:"6.4 Stem Cells",q:"What are sources of animal stem cells?",a:"Embryos (embryonic stem cells) and adult tissues (e.g. bone marrow)"},
+{t:"6.4 Stem Cells",q:"What conditions may be treated with stem cells?",a:"Diabetes, Parkinson's disease, spinal injuries, heart disease"},
+{t:"6.4 Stem Cells",q:"How are stem cells already used in medicine?",a:"Bone marrow transplants, skin grafts for burns, and research into disease treatment"},
+]},
+
+];/* end MODULES */
+
+/* ═══════════════════════════════════════════════════
+   APP STATE
+═══════════════════════════════════════════════════ */
+let sel = new Set();          // selected module ids
+let orders = {};              // shuffle orders per module
+let conf = {};                // confidence: 0=unset,1=red,2=amber,3=green
+let activeFilter = null;      // null | 1 | 2 | 3
+let dark = true;
+let touchStartX = 0, touchStartY = 0;
+
+/* ── persistence keys ── */
+const SK_CONF = 'ocr_as_conf';
+const SK_THEME = 'ocr_as_theme';
+
+function ck(mid, idx){ return mid + '_' + idx; }
+function saveConf(){ try{ localStorage.setItem(SK_CONF, JSON.stringify(conf)); }catch(e){} }
+function loadConf(){ try{ const d = localStorage.getItem(SK_CONF); if(d) conf = JSON.parse(d); }catch(e){} }
+function saveTh(){ try{ localStorage.setItem(SK_THEME, dark?'dark':'light'); }catch(e){} }
+function loadTh(){
+  try{ const t = localStorage.getItem(SK_THEME); if(t){ dark = t==='dark'; } }catch(e){}
+  applyTheme();
+}
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', dark?'dark':'light');
+  document.getElementById('theme-btn').textContent = dark ? '☀️' : '🌙';
+}
+
+/* ── order helpers ── */
+function getOrder(mid){
+  if(!orders[mid]){
+    const m = MODULES.find(x=>x.id===mid);
+    orders[mid] = [...Array(m.cards.length).keys()];
+  }
+  return orders[mid];
+}
+function shuffleAll(){
+  MODULES.filter(m=>sel.has(m.id)).forEach(m=>{
+    const a = getOrder(m.id);
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+  });
+  renderAll();
+}
+
+/* ── selection ── */
+function setSel(ids){
+  sel = new Set(ids);
+  syncSelBtns();
+  renderAll();
+}
+function toggleMod(id){
+  sel.has(id) ? sel.delete(id) : sel.add(id);
+  syncSelBtns();
+  renderAll();
+}
+function syncSelBtns(){
+  document.querySelectorAll('.sel-btn[data-chid]').forEach(b=>{
+    b.classList.toggle('active', sel.has(b.dataset.chid));
+  });
+  const allActive = MODULES.every(m=>sel.has(m.id));
+  document.querySelector('[data-action="all"]').classList.toggle('active', allActive);
+}
+
+/* ── filter ── */
+function setFilter(v){
+  activeFilter = activeFilter===v ? null : v;
+  ['none','mid','good'].forEach((n,i)=>{
+    const btn = document.getElementById('filter-'+n);
+    btn.classList.remove('active-none','active-mid','active-good');
+    if(activeFilter === i+1) btn.classList.add('active-'+n);
+  });
+  document.getElementById('filter-clear').style.display = activeFilter ? 'flex' : 'none';
+  renderAll();
+}
+
+/* ── confidence ── */
+function setConf(mid, idx, val){
+  const key = ck(mid, idx);
+  conf[key] = conf[key]===val ? 0 : val; // toggle off if same
+  saveConf();
+  updateCardConf(mid, idx);
+  updateModStats(mid);
+  updateGP();
+  updateSummaryPanel();
+}
+function getConf(mid, idx){ return conf[ck(mid,idx)] || 0; }
+
+function updateCardConf(mid, idx){
+  const wrap = document.getElementById('cw_'+mid+'_'+idx);
+  if(!wrap) return;
+  const v = getConf(mid, idx);
+  wrap.dataset.conf = v;
+  wrap.querySelectorAll('.conf-btn').forEach(b=>{
+    b.classList.toggle('selected', parseInt(b.dataset.c)===v);
+  });
+}
+
+/* ── rendering ── */
+function renderAll(){
+  const con = document.getElementById('ch-container');
+  const empty = document.getElementById('empty-msg');
+  con.innerHTML = '';
+  if(sel.size===0){ empty.style.display='block'; updateBottomBar(); return; }
+  empty.style.display = 'none';
+  MODULES.filter(m=>sel.has(m.id)).forEach(m=>{ con.appendChild(buildSection(m)); });
+  updateBottomBar();
+  updateGP();
+  updateSummaryPanel();
+}
+
+function buildSection(m){
+  const ord = getOrder(m.id);
+  // apply filter
+  const filtered = activeFilter
+    ? ord.filter(i => getConf(m.id,i) === activeFilter || (activeFilter===1 && getConf(m.id,i)===0))
+    : ord;
+
+  const sec = document.createElement('div');
+  sec.className = 'ch-section';
+  sec.id = 'sec_'+m.id;
+
+  const stats = getModStats(m.id);
+  const total = m.cards.length;
+
+  sec.innerHTML = `
+    <div class="ch-header">
+      <span class="ch-mod-tag">${m.num}</span>
+      <div class="ch-title">${m.title}</div>
+      <div class="ch-stats">
+        <span id="cst_${m.id}">${stats.good}/${total} confident</span>
+        <div class="ch-mini-bars" id="mbars_${m.id}">
+          <div class="ch-mini-bar none" id="mb_none_${m.id}" style="width:${total?stats.none/total*60:0}px"></div>
+          <div class="ch-mini-bar mid" id="mb_mid_${m.id}" style="width:${total?stats.mid/total*60:0}px"></div>
+          <div class="ch-mini-bar good" id="mb_good_${m.id}" style="width:${total?stats.good/total*60:0}px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="cards-grid" id="grid_${m.id}"></div>`;
+
+  const grid = sec.querySelector('#grid_'+m.id);
+  if(filtered.length === 0){
+    grid.innerHTML = `<p style="color:var(--muted);font-size:.85rem;padding:8px 0">No cards match the current filter.</p>`;
+  } else {
+    filtered.forEach(idx => grid.appendChild(buildCard(m, idx)));
+  }
+  return sec;
+}
+
+function buildCard(m, idx){
+  const c = m.cards[idx];
+  const cv = getConf(m.id, idx);
+  const long = (c.q.length + c.a.length) > 140;
+  const wrap = document.createElement('div');
+  wrap.className = 'card-wrap' + (long?' tall':'');
+  wrap.id = 'cw_'+m.id+'_'+idx;
+  wrap.dataset.conf = cv;
+
+  wrap.innerHTML = `
+    <div class="card-inner" id="ci_${m.id}_${idx}">
+      <div class="card-face cf-front">
+        <div class="card-topic-tag">${c.t}</div>
+        <div class="card-q-text">${c.q}</div>
+        <div class="card-footer">
+          <span class="card-hint">tap to reveal →</span>
+          <div class="conf-btns" onclick="event.stopPropagation()">
+            <button class="conf-btn${cv===1?' selected':''}" data-c="1" onclick="setConf('${m.id}',${idx},1)" title="Unsure">🔴</button>
+            <button class="conf-btn${cv===2?' selected':''}" data-c="2" onclick="setConf('${m.id}',${idx},2)" title="Getting there">🟡</button>
+            <button class="conf-btn${cv===3?' selected':''}" data-c="3" onclick="setConf('${m.id}',${idx},3)" title="Confident">🟢</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-face cf-back">
+        <div class="card-back-label">answer</div>
+        <div class="card-a-text">${c.a}</div>
+        <div class="card-footer">
+          <span class="card-hint">← tap to flip back</span>
+          <div class="conf-btns" onclick="event.stopPropagation()">
+            <button class="conf-btn${cv===1?' selected':''}" data-c="1" onclick="setConf('${m.id}',${idx},1)" title="Unsure">🔴</button>
+            <button class="conf-btn${cv===2?' selected':''}" data-c="2" onclick="setConf('${m.id}',${idx},2)" title="Getting there">🟡</button>
+            <button class="conf-btn${cv===3?' selected':''}" data-c="3" onclick="setConf('${m.id}',${idx},3)" title="Confident">🟢</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  // flip on tap/click
+  wrap.addEventListener('click', ()=>{
+    document.getElementById('ci_'+m.id+'_'+idx).classList.toggle('flipped');
+  });
+
+  // swipe gesture
+  wrap.addEventListener('touchstart', e=>{
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, {passive:true});
+  wrap.addEventListener('touchend', e=>{
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)*1.5){
+      const ci = document.getElementById('ci_'+m.id+'_'+idx);
+      if(dx > 0){
+        // swipe right = confident
+        setConf(m.id, idx, 3);
+        ci.classList.remove('flipped');
+      } else {
+        // swipe left = unsure
+        setConf(m.id, idx, 1);
+        ci.classList.remove('flipped');
+      }
+      e.preventDefault();
+    }
+  }, {passive:false});
+
+  return wrap;
+}
+
+/* ── stats ── */
+function getModStats(mid){
+  const m = MODULES.find(x=>x.id===mid);
+  let none=0, mid_=0, good=0, unset=0;
+  m.cards.forEach((_,i)=>{
+    const v = getConf(mid,i);
+    if(v===0) unset++;
+    else if(v===1) none++;
+    else if(v===2) mid_++;
+    else if(v===3) good++;
+  });
+  return {none:none+unset, mid:mid_, good};
+}
+
+function updateModStats(mid){
+  const m = MODULES.find(x=>x.id===mid);
+  if(!m) return;
+  const s = getModStats(mid);
+  const total = m.cards.length;
+  const st = document.getElementById('cst_'+mid);
+  if(st) st.textContent = s.good+'/'+total+' confident';
+  const mnone = document.getElementById('mb_none_'+mid);
+  const mmid = document.getElementById('mb_mid_'+mid);
+  const mgood = document.getElementById('mb_good_'+mid);
+  if(mnone) mnone.style.width=(total?s.none/total*60:0)+'px';
+  if(mmid) mmid.style.width=(total?s.mid/total*60:0)+'px';
+  if(mgood) mgood.style.width=(total?s.good/total*60:0)+'px';
+}
+
+function updateGP(){
+  let tot=0, good=0;
+  MODULES.forEach(m=>{ m.cards.forEach((_,i)=>{ tot++; if(getConf(m.id,i)===3) good++; }); });
+  document.getElementById('gp-bar').style.width = (tot ? good/tot*100 : 0)+'%';
+  document.getElementById('gp-text').textContent = good+' of '+tot+' confident (all modules)';
+}
+
+function updateBottomBar(){
+  let none=0, mid=0, good=0;
+  MODULES.filter(m=>sel.has(m.id)).forEach(m=>{
+    m.cards.forEach((_,i)=>{
+      const v = getConf(m.id,i);
+      if(v===1) none++;
+      else if(v===2) mid++;
+      else if(v===3) good++;
+    });
+  });
+  document.getElementById('sum-none').textContent = none+' unsure';
+  document.getElementById('sum-mid').textContent = mid+' getting there';
+  document.getElementById('sum-good').textContent = good+' confident';
+}
+
+/* ── summary panel ── */
+function updateSummaryPanel(){
+  const panel = document.getElementById('summary-panel');
+  if(panel.style.display==='none' || !panel.style.display) return;
+  buildSummaryPanel();
+}
+function buildSummaryPanel(){
+  const panel = document.getElementById('summary-panel');
+  panel.innerHTML = '';
+  MODULES.forEach(m=>{
+    const s = getModStats(m.id);
+    const total = m.cards.length;
+    const card = document.createElement('div');
+    card.className = 'mod-summary-card';
+    const pNone = total ? Math.round(s.none/total*100) : 0;
+    const pMid  = total ? Math.round(s.mid/total*100) : 0;
+    const pGood = total ? Math.round(s.good/total*100) : 0;
+    card.innerHTML = `
+      <div class="mod-summary-title">${m.num}: ${m.title}</div>
+      <div class="mod-conf-bar">
+        <div class="conf-seg none" style="width:${pNone}%"></div>
+        <div class="conf-seg mid" style="width:${pMid}%"></div>
+        <div class="conf-seg good" style="width:${pGood}%"></div>
+      </div>
+      <div class="mod-conf-text">🔴 ${s.none} &nbsp; 🟡 ${s.mid} &nbsp; 🟢 ${s.good} &nbsp;/ ${total} cards</div>`;
+    panel.appendChild(card);
+  });
+}
+
+/* ── summary toggle ── */
+document.getElementById('summary-toggle').onclick = ()=>{
+  const panel = document.getElementById('summary-panel');
+  const showing = panel.style.display === 'flex';
+  panel.style.display = showing ? 'none' : 'flex';
+  if(!showing) buildSummaryPanel();
+  document.getElementById('summary-toggle').textContent = showing ? '📊 Overview' : '✕ Close';
+};
+
+/* ── reset ── */
+function resetVisible(){
+  MODULES.filter(m=>sel.has(m.id)).forEach(m=>{
+    m.cards.forEach((_,i)=>{ delete conf[ck(m.id,i)]; });
+  });
+  saveConf();
+  renderAll();
+}
+
+/* ── events ── */
+document.querySelector('[data-action="all"]').onclick = ()=> setSel(MODULES.map(m=>m.id));
+document.querySelectorAll('.sel-btn[data-chid]').forEach(b=>{
+  b.onclick = ()=> toggleMod(b.dataset.chid);
+});
+document.getElementById('filter-none').onclick = ()=> setFilter(1);
+document.getElementById('filter-mid').onclick  = ()=> setFilter(2);
+document.getElementById('filter-good').onclick = ()=> setFilter(3);
+document.getElementById('filter-clear').onclick = ()=> setFilter(null);
+document.getElementById('shuffle-btn').onclick = shuffleAll;
+document.getElementById('theme-btn').onclick = ()=>{ dark=!dark; applyTheme(); saveTh(); };
+document.getElementById('reset-btn').onclick = resetVisible;
+
+/* ── init ── */
+loadConf(); loadTh(); updateGP();
+document.getElementById('empty-msg').style.display = 'block';
+
+</script>
+</body>
+</html>
